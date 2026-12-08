@@ -1,18 +1,17 @@
-
 import { useState } from 'react'
 import './App.css'
 
 const whatsapp = (message) =>
-  `https://wa.me/917668349805?text=${encodeURIComponent(message)}`
+  'https://wa.me/917668349805?text=' + encodeURIComponent(message)
 
 const mapLink =
   'https://www.google.com/maps/search/?api=1&query=Near+Sharma+Atta+Chakki+Chaufula+Chauraha+Kathgodam+Bypass+Road+Haldwani+Nainital+Uttarakhand'
 
 const photo = (id) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=85`
+  'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=900&q=85'
 
-// Online photos only. No local image imports required.
 const menuItems = [
+
   // Indian Main Course
   { name: 'Paneer Kadai', category: 'Indian Main Course', price: 160, image: 'photo-1631452180519-c014fe946bc7' },
   { name: 'Paneer Handi', category: 'Indian Main Course', price: 160, image: 'photo-1603894584373-5ac82b2ae398' },
@@ -133,13 +132,15 @@ const menuItems = [
   // Thalis
   { name: 'Special Veg Thali', category: 'Thali', price: 100, image: 'photo-1546833999-b9f581a1996d' },
   { name: 'Special Non-Veg Thali', category: 'Thali', price: 130, image: 'photo-1603894584373-5ac82b2ae398' },
+
 ].map((item, index) => ({
   ...item,
   id: String(index),
-  image: photo(item.image)
+  image: photo(item.image),
 }))
 
 const categories = [
+
   'All',
   'Indian Main Course',
   'Non-Veg',
@@ -166,521 +167,267 @@ function App() {
 
   const filteredItems = activeCategory === 'All'
     ? menuItems
-    : menuItems.filter(item => item.category === activeCategory)
+    : menuItems.filter((item) => item.category === activeCategory)
 
-  const visibleItems = showAllDishes
-    ? filteredItems
-    : filteredItems.slice(0, 15)
+  const visibleItems = showAllDishes ? filteredItems : filteredItems.slice(0, 12)
 
   const addToCart = (id) => {
-    setCart(previous => ({
+    setCart((previous) => ({
       ...previous,
-      [id]: (previous[id] || 0) + 1
+      [id]: (previous[id] || 0) + 1,
     }))
   }
 
   const updateQuantity = (id, change) => {
-    setCart(previous => {
+    setCart((previous) => {
       const updated = { ...previous }
       const next = (updated[id] || 0) + change
-
-      if (next <= 0) {
-        delete updated[id]
-      } else {
-        updated[id] = next
-      }
-
+      if (next <= 0) delete updated[id]
+      else updated[id] = next
       return updated
     })
   }
 
   const cartItems = Object.entries(cart)
     .map(([id, quantity]) => ({
-      item: menuItems.find(item => item.id === id),
-      quantity
+      item: menuItems.find((item) => item.id === id),
+      quantity,
     }))
-    .filter(entry => entry.item)
+    .filter((entry) => entry.item)
 
-  const cartCount = cartItems.reduce(
-    (total, entry) => total + entry.quantity,
-    0
-  )
-
-  const hasUnpricedItems = cartItems.some(
-    ({ item }) => item.price === null
-  )
-
+  const cartCount = cartItems.reduce((total, entry) => total + entry.quantity, 0)
+  const hasUnpricedItems = cartItems.some(({ item }) => item.price === null)
   const cartTotal = cartItems.reduce(
-    (total, { item, quantity }) =>
-      total + (item.price ?? 0) * quantity,
-    0
+    (total, { item, quantity }) => total + (item.price ?? 0) * quantity,
+    0,
   )
 
-  const orderMessage = cartItems.map(({ item, quantity }) => {
+  const orderLines = cartItems.map(({ item, quantity }) => {
     const priceText = item.price === null
       ? 'Price to be confirmed'
-      : `₹${item.price * quantity}`
-
-    return `${item.name} x ${quantity} - ${priceText}`
+      : '₹' + (item.price * quantity)
+    return item.name + ' x ' + quantity + ' - ' + priceText
   }).join('\n')
 
-  const finalOrderMessage =
-    `Hello Soni's Restaurant! I want to order:\n${orderMessage}\n` +
+  const orderMessage = "Hello Soni's Restaurant! I want to order:\n" + orderLines +
     (hasUnpricedItems
-      ? `Known subtotal (excluding items with unconfirmed prices): ₹${cartTotal}\nPlease confirm the final total.`
-      : `Grand Total: ₹${cartTotal}`)
+      ? '\nKnown subtotal (excluding unpriced items): ₹' + cartTotal + '\nPlease confirm the final total.'
+      : '\nGrand Total: ₹' + cartTotal)
 
   return (
-    <>
-      <header className="navbar">
-        <a href="#home" className="brand">
-          <span className="brand-logo">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNqf3wFLhBT2RyF2_RAfL3ZLROtWOKItInSHB2GzEhhMCJGHDyMU0Y0AY&s=10"
-              alt="Soni's Restaurant Logo"
-              className="brand-logo-image"
-            />
-          </span>
-          <span className="brand-name">SONI'S RESTAURANT</span>
-        </a>
-
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#menu">Menu</a>
-          <a href="#offers">Offers</a>
-          <a href="#contact">Contact</a>
-        </nav>
-
-        <a
-          className="nav-order-btn"
-          href={whatsapp('Hello! I want to place an order.')}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Order Now
-        </a>
+    <div className="site-shell">
+      <header className="top-header" id="home">
+        <div className="header-pattern" />
+        <div className="header-inner">
+          <div className="brand-mark">SR</div>
+          <p className="header-kicker">WELCOME TO</p>
+          <h1>Soni's Restaurant</h1>
+          <p className="header-tagline">Kathgodam, Haldwani • Authentic Taste, Made with Love</p>
+          <div className="header-pills">
+            <span>✦ Freshly Prepared</span>
+            <span>✦ Family Restaurant</span>
+          </div>
+        </div>
       </header>
 
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <div className="delivery-badge">🛵 FREE HOME DELIVERY</div>
-          <p className="eyebrow">WELCOME TO SONI'S RESTAURANT</p>
-          <h1>Taste The Tradition,<br />Love Every Bite!</h1>
-          <p>
-            Delicious food, authentic flavours and unforgettable dining
-            experiences. Enjoy freshly prepared meals with us.
-          </p>
-          <div className="hero-buttons">
-            <a href="#menu" className="primary-btn">Explore Menu</a>
-            <a
-              href={whatsapp('Hello! I want to order food.')}
-              target="_blank"
-              rel="noreferrer"
-              className="secondary-btn"
-            >
-              Order on WhatsApp
-            </a>
-          </div>
-        </div>
-      </section>
+      <main className="main-content">
+        <section className="quick-actions" aria-label="Quick actions">
+          <a className="action-card" href="tel:7668349805">
+            <span className="action-icon call-icon">☎</span>
+            <strong>Call Karo</strong>
+            <small>7668349805</small>
+          </a>
+          <a className="action-card featured-action" href={whatsapp('Hello! I want to order food.') } target="_blank" rel="noreferrer">
+            <span className="action-icon whatsapp-icon">◉</span>
+            <strong>WhatsApp Pe</strong>
+            <strong>Order Karo</strong>
+          </a>
+          <a className="action-card" href={mapLink} target="_blank" rel="noreferrer">
+            <span className="action-icon map-icon">⌖</span>
+            <strong>Rasta Dekho</strong>
+            <small>Get directions</small>
+          </a>
+        </section>
 
-      <section className="highlights">
-        <div className="highlight-item">
-          <span>🍽️</span>
-          <h3>Fresh Food</h3>
-          <p>Freshly prepared meals</p>
-        </div>
-        <div className="highlight-item">
-          <span>👨‍🍳</span>
-          <h3>Expert Chefs</h3>
-          <p>Made with care and love</p>
-        </div>
-        <div className="highlight-item">
-          <span>🛵</span>
-          <h3>Home Delivery</h3>
-          <p>Food delivered to your door</p>
-        </div>
-        <div className="highlight-item">
-          <span>❤️</span>
-          <h3>Great Taste</h3>
-          <p>Flavours you will love</p>
-        </div>
-      </section>
-
-      <section className="about-section" id="about">
-        <div className="about-image">
-          <img
-            src={photo('photo-1555939594-58d7cb561ad1')}
-            alt="Delicious restaurant food"
-            loading="lazy"
-          />
-        </div>
-        <div className="about-content">
-          <p className="eyebrow">OUR STORY</p>
-          <h2>Good Food, Great Memories</h2>
-          <p>
-            Welcome to Soni's Restaurant, where delicious food meets
-            traditional taste. We believe every meal should be special.
-            Our food is prepared with fresh ingredients and lots of care.
-          </p>
-          <p>
-            Whether you are enjoying a family meal or ordering food at home,
-            we are here to serve you with great taste and hospitality.
-          </p>
-          <h3>Meet Our Chefs</h3>
-          <p>Bharat Soni • Mahesh Soni • Roshan Soni</p>
-        </div>
-      </section>
-
-      <section className="menu-section" id="menu">
-        <p className="eyebrow">FRESHLY PREPARED FOR YOU</p>
-        <h2>Our Delicious Menu</h2>
-        <p className="menu-intro">
-          Choose your favourite meal and order directly on WhatsApp.
-        </p>
-
-        <div className="menu-grid">
-          <div className="menu-card">
-            <img
-              src={photo('photo-1546833999-b9f581a1996d')}
-              alt="Special vegetarian thali"
-              loading="lazy"
-            />
-            <div className="menu-card-content">
-              <span className="menu-tag">VEGETARIAN</span>
-              <h3>Special Veg Thali</h3>
-              <ul>
-                <li>Paneer Sabji</li>
-                <li>Veg Sabji</li>
-                <li>Rice</li>
-                <li>Dal</li>
-                <li>4 Tawa Roti</li>
-                <li>1 Papad</li>
-                <li>Salad</li>
-                <li>Pickle</li>
-              </ul>
-              <h2 className="menu-price">₹100</h2>
-              <a
-                className="menu-order-btn"
-                href={whatsapp('I want to order Special Veg Thali - ₹100.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Order Veg Thali →
-              </a>
+        <section className="section-block thali-section" aria-labelledby="thali-title">
+          <div className="section-heading">
+            <div>
+              <span className="section-eyebrow">MADE WITH LOVE</span>
+              <h2 id="thali-title">Hamari Special Thalis <span>✨</span></h2>
             </div>
+            <a href="#menu" className="text-link">Full Menu</a>
           </div>
-
-          <div className="menu-card">
-            <img
-              src={photo('photo-1603894584373-5ac82b2ae398')}
-              alt="Special non-vegetarian thali"
-              loading="lazy"
-            />
-            <div className="menu-card-content">
-              <span className="menu-tag">NON-VEGETARIAN</span>
-              <h3>Special Non-Veg Thali</h3>
-              <ul>
-                <li>Chicken – 3 Pieces</li>
-                <li>Veg Sabji</li>
-                <li>Rice</li>
-                <li>Dal</li>
-                <li>4 Tawa Roti</li>
-                <li>1 Papad</li>
-                <li>Salad</li>
-                <li>Pickle</li>
-              </ul>
-              <h2 className="menu-price">₹130</h2>
-              <a
-                className="menu-order-btn"
-                href={whatsapp('I want to order Special Non-Veg Thali - ₹130.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Order Non-Veg Thali →
-              </a>
-            </div>
-          </div>
-
-          <div className="menu-card">
-            <img
-              src={photo('photo-1512621776951-a57141f2eefd')}
-              alt="Lunch pack"
-              loading="lazy"
-            />
-            <div className="menu-card-content">
-              <span className="menu-tag">SPECIAL OFFER</span>
-              <h3>Lunch Pack</h3>
-              <p className="lunch-description">
-                Enjoy a delicious and satisfying lunch at an affordable price.
-              </p>
-              <h2 className="menu-price">₹100</h2>
-              <a
-                className="menu-order-btn"
-                href={whatsapp('I want to order the ₹100 Lunch Pack.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Order Lunch Pack →
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="other-menu-heading">
-          <p className="eyebrow">EXPLORE OUR FOOD</p>
-          <h2>More Delicious Choices</h2>
-          <p>
-            Explore our menu, choose your favourites and add them to your cart!
-          </p>
-        </div>
-
-        <div className="menu-filters">
-          {categories.map(category => (
-            <button
-              key={category}
-              className={
-                activeCategory === category
-                  ? 'filter-btn active'
-                  : 'filter-btn'
-              }
-              onClick={() => {
-                setActiveCategory(category)
-                setShowAllDishes(false)
-              }}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div className="dish-grid">
-          {visibleItems.map(item => (
-            <article className="dish-card" key={item.id}>
-              <img
-                src={item.image}
-                alt={item.name}
-                loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.style.visibility = 'hidden'
-                }}
-              />
-
-              <div className="dish-content">
-                <span className="dish-category">{item.category}</span>
-                <h3>{item.name}</h3>
-                <p className="dish-price">
-                  {item.price === null ? 'Ask for price' : `₹${item.price}`}
-                </p>
-
-                {cart[item.id] ? (
-                  <div className="quantity-control">
-                    <button onClick={() => updateQuantity(item.id, -1)}>−</button>
-                    <strong>{cart[item.id]}</strong>
-                    <button onClick={() => updateQuantity(item.id, 1)}>+</button>
-                  </div>
-                ) : (
-                  <button
-                    className="dish-add-btn"
-                    onClick={() => addToCart(item.id)}
-                  >
-                    + Add
-                  </button>
-                )}
+          <div className="thali-grid">
+            <article className="thali-card">
+              <img src={photo('photo-1546833999-b9f581a1996d')} alt="Special vegetarian thali" />
+              <div className="thali-info">
+                <span className="food-dot veg-dot" />
+                <div className="thali-title-wrap">
+                  <h3>Veg Thali</h3>
+                  <strong className="price">₹100</strong>
+                </div>
+                <p>Paneer Sabji • Veg Sabji • Rice • Dal • 4 Tawa Roti • Papad • Salad • Pickle</p>
+                <a className="order-button" href={whatsapp('I want to order Special Veg Thali - ₹100.')} target="_blank" rel="noreferrer">➜ Order Now</a>
               </div>
             </article>
-          ))}
-        </div>
-
-        {filteredItems.length > 15 && (
-          <div className="view-more-container">
-            <button
-              className="view-more-btn"
-              onClick={() => setShowAllDishes(!showAllDishes)}
-            >
-              {showAllDishes ? 'View Less ↑' : 'View More ↓'}
-            </button>
+            <article className="thali-card">
+              <img src={photo('photo-1603894584373-5ac82b2ae398')} alt="Special non-vegetarian thali" />
+              <div className="thali-info">
+                <span className="food-dot nonveg-dot" />
+                <div className="thali-title-wrap">
+                  <h3>Non-Veg Thali</h3>
+                  <strong className="price">₹130</strong>
+                </div>
+                <p>Chicken (3 pieces) • Veg Sabji • Rice • Dal • 4 Tawa Roti • Papad • Salad • Pickle</p>
+                <a className="order-button" href={whatsapp('I want to order Special Non-Veg Thali - ₹130.')} target="_blank" rel="noreferrer">➜ Order Now</a>
+              </div>
+            </article>
           </div>
-        )}
+        </section>
 
-        <div className="restaurant-cart">
-          <h2>🛒 Your Cart ({cartCount} items)</h2>
+        <section className="info-panel">
+          <div className="info-row">
+            <span className="info-icon">◷</span>
+            <div>
+              <h3>Restaurant Timing</h3>
+              <p>Please call us to confirm today's opening hours.</p>
+              <a href="tel:7668349805">Call: 7668349805</a>
+            </div>
+          </div>
+          <div className="info-divider" />
+          <div className="info-row">
+            <span className="info-icon">⌖</span>
+            <div>
+              <h3>Our Address</h3>
+              <p>Near Sharma Atta Chakki, Chaufula Chauraha, Kathgodam Bypass Road, Haldwani, Nainital, Uttarakhand, India.</p>
+              <a href={mapLink} target="_blank" rel="noreferrer">Open in Google Maps →</a>
+            </div>
+          </div>
+        </section>
 
-          {cartItems.length === 0 ? (
-            <p>Your cart is empty. Add your favourite dishes!</p>
-          ) : (
-            <>
-              {cartItems.map(({ item, quantity }) => (
-                <div className="cart-row" key={item.id}>
-                  <span>
-                    {item.name}
-                    <br />
-                    <small>
-                      {item.price === null
-                        ? 'Price to be confirmed'
-                        : `₹${item.price} × ${quantity} = ₹${item.price * quantity}`}
-                    </small>
-                  </span>
+        <section className="section-block menu-section" id="menu">
+          <div className="section-heading menu-heading">
+            <div>
+              <span className="section-eyebrow">FRESHLY PREPARED FOR YOU</span>
+              <h2>Explore Our Menu</h2>
+              <p>Choose your favourites and add them to your cart.</p>
+            </div>
+          </div>
+          <div className="category-list">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={activeCategory === category ? 'category-chip active' : 'category-chip'}
+                onClick={() => {
+                  setActiveCategory(category)
+                  setShowAllDishes(false)
+                }}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
 
-                  <div className="quantity-control">
-                    <button onClick={() => updateQuantity(item.id, -1)}>−</button>
-                    <strong>{quantity}</strong>
-                    <button onClick={() => updateQuantity(item.id, 1)}>+</button>
+          <div className="dish-grid">
+            {visibleItems.map((item) => (
+              <article className="dish-card" key={item.id}>
+                <img src={item.image} alt={item.name} loading="lazy" />
+                <div className="dish-details">
+                  <span className="dish-category">{item.category}</span>
+                  <h3>{item.name}</h3>
+                  <div className="dish-bottom">
+                    <strong>{item.price === null ? 'Ask for price' : '₹' + item.price}</strong>
+                    {cart[item.id] ? (
+                      <div className="quantity-control">
+                        <button aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, -1)}>−</button>
+                        <b>{cart[item.id]}</b>
+                        <button aria-label="Increase quantity" onClick={() => updateQuantity(item.id, 1)}>+</button>
+                      </div>
+                    ) : (
+                      <button className="add-button" onClick={() => addToCart(item.id)}>+ Add</button>
+                    )}
                   </div>
                 </div>
-              ))}
+              </article>
+            ))}
+          </div>
 
-              <h3 className="cart-total">
-                {hasUnpricedItems
-                  ? `Known Subtotal: ₹${cartTotal} (excluding unpriced items)`
-                  : `Grand Total: ₹${cartTotal}`}
-              </h3>
-
-              {hasUnpricedItems && (
-                <p className="price-note">
-                  Cold Drink price will be confirmed by the restaurant.
-                </p>
-              )}
-
-              <a
-                className="menu-order-btn cart-order-btn"
-                href={whatsapp(finalOrderMessage)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Order Cart on WhatsApp →
-              </a>
-            </>
+          {filteredItems.length > 12 && (
+            <button className="view-more-button" onClick={() => setShowAllDishes((value) => !value)}>
+              {showAllDishes ? 'View Less ↑' : 'View More ↓'}
+            </button>
           )}
-        </div>
 
-        <p className="menu-disclaimer">
-          All prices are in INR. Menu prices are subject to confirmation by the restaurant.
-        </p>
-      </section>
-
-      <section className="offers-section" id="offers">
-        <p className="eyebrow">SPECIAL DEALS</p>
-        <h2>Offers You Will Love</h2>
-
-        <div className="offers-grid">
-          <div className="offer-card">
-            <span>🍱</span>
-            <h3>Lunch Pack</h3>
-            <h2>₹100</h2>
-            <p>Enjoy a satisfying lunch at an affordable price.</p>
-            <a
-              href={whatsapp('Hello! I want to order the ₹100 Lunch Pack.')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Order Now →
-            </a>
+          <div className="cart-panel" id="cart">
+            <div className="cart-heading">
+              <h2>🛒 Your Cart</h2>
+              <span>{cartCount} items</span>
+            </div>
+            {cartItems.length === 0 ? (
+              <p className="empty-cart">Your cart is empty. Add your favourite dishes!</p>
+            ) : (
+              <>
+                {cartItems.map(({ item, quantity }) => (
+                  <div className="cart-line" key={item.id}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <small>{item.price === null ? 'Price to be confirmed' : '₹' + item.price + ' × ' + quantity + ' = ₹' + (item.price * quantity)}</small>
+                    </div>
+                    <div className="quantity-control">
+                      <button onClick={() => updateQuantity(item.id, -1)}>−</button>
+                      <b>{quantity}</b>
+                      <button onClick={() => updateQuantity(item.id, 1)}>+</button>
+                    </div>
+                  </div>
+                ))}
+                <div className="cart-total">
+                  <span>{hasUnpricedItems ? 'Known subtotal' : 'Grand total'}</span>
+                  <strong>₹{cartTotal}</strong>
+                </div>
+                {hasUnpricedItems && <p className="price-note">Cold Drink price will be confirmed by the restaurant.</p>}
+                <a className="order-button cart-order" href={whatsapp(orderMessage)} target="_blank" rel="noreferrer">Order Cart on WhatsApp →</a>
+              </>
+            )}
           </div>
+        </section>
 
-          <div className="offer-card">
-            <span>🎉</span>
-            <h3>Party Special</h3>
-            <h2>Special Discounts</h2>
-            <p>
-              Kitty parties, birthday parties and small functions available.
-            </p>
-            <a
-              href={whatsapp('Hello! Please share your party packages.')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Enquire Now →
-            </a>
+        <section className="party-banner">
+          <div>
+            <span className="section-eyebrow">CELEBRATE WITH US</span>
+            <h2>Parties & Small Functions</h2>
+            <p>Kitty parties, birthdays and small functions. Contact us for details.</p>
           </div>
+          <a href={whatsapp('Hello! Please share details for party and small function orders.')} target="_blank" rel="noreferrer">Enquire Now →</a>
+        </section>
 
-          <div className="offer-card">
-            <span>🛵</span>
-            <h3>Free Delivery</h3>
-            <h2>On Eligible Orders</h2>
-            <p>Enjoy convenient food delivery at your doorstep.</p>
-            <a href="#delivery">Know More →</a>
+        <section className="delivery-note">
+          <h2>🚚 Home Delivery</h2>
+          <p>Within 3 KM: Free delivery on orders ₹100+.</p>
+          <p>Beyond 3 KM: Free delivery on orders ₹300+.</p>
+        </section>
+
+        <section className="contact-section" id="profile">
+          <span className="section-eyebrow">WE ARE HAPPY TO HELP</span>
+          <h2>Contact Soni's Restaurant</h2>
+          <p>Call or WhatsApp us for orders, timings and enquiries.</p>
+          <div className="contact-actions">
+            <a href="tel:7668349805">☎ Call 7668349805</a>
+            <a href={whatsapp('Hello Soni’s Restaurant!')} target="_blank" rel="noreferrer">WhatsApp Us</a>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section className="delivery-section" id="delivery">
-        <p className="eyebrow">WE DELIVER TO YOU</p>
-        <h2>Our Delivery Policy</h2>
+      <nav className="bottom-nav" aria-label="Bottom navigation">
+        <a href="#home" className="bottom-nav-item"><span>⌂</span><small>Home</small></a>
+        <a href="#menu" className="bottom-nav-item"><span>☷</span><small>Menu</small></a>
+        <a href="#profile" className="bottom-nav-item"><span>♙</span><small>Profile</small></a>
+      </nav>
 
-        <div className="delivery-grid">
-          <div className="delivery-card">
-            <span>📍</span>
-            <h3>Within 3 KM</h3>
-            <p>Free delivery on orders of ₹100 or more.</p>
-          </div>
-
-          <div className="delivery-card">
-            <span>🛵</span>
-            <h3>Beyond 3 KM</h3>
-            <p>Free delivery on orders of ₹300 or more.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="contact-section" id="contact">
-        <p className="eyebrow">GET IN TOUCH</p>
-        <h2>Visit or Contact Us</h2>
-        <p>We would love to serve you!</p>
-
-        <div className="contact-grid">
-          <div className="contact-card">
-            <span>📍</span>
-            <h3>Our Location</h3>
-            <p>
-              Near Sharma Atta Chakki, Chaufula Chauraha, Kathgodam Bypass
-              Road, Haldwani, Nainital, Uttarakhand, India.
-            </p>
-            <a href={mapLink} target="_blank" rel="noreferrer">
-              Get Directions →
-            </a>
-          </div>
-
-          <div className="contact-card">
-            <span>📞</span>
-            <h3>Call Us</h3>
-            <p>7668349805</p>
-            <a href="tel:7668349805">Call Now →</a>
-          </div>
-
-          <div className="contact-card">
-            <span>💬</span>
-            <h3>WhatsApp</h3>
-            <p>Order your favourite food directly.</p>
-            <a
-              href={whatsapp('Hello! I want to know more about your restaurant.')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Chat With Us →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="footer">
-        <h2>SONI'S RESTAURANT</h2>
-        <p>Taste The Tradition, Love Every Bite!</p>
-
-        <div className="footer-links">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#menu">Menu</a>
-          <a href="#offers">Offers</a>
-          <a href="#contact">Contact</a>
-        </div>
-
-        <p className="copyright">
-          © {new Date().getFullYear()} Soni's Restaurant. All Rights Reserved.
-        </p>
+      <footer className="site-footer">
+        <strong>SONI'S RESTAURANT</strong>
+        <span>Taste The Tradition, Love Every Bite!</span>
       </footer>
-    </>
+    </div>
   )
 }
 
