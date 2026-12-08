@@ -218,6 +218,7 @@ function App() {
     <div className="site-shell">
       <header className="top-header" id="home">
         <div className="header-pattern" />
+        <div className="hero-photo" aria-hidden="true" />
         <div className="header-inner">
           <div className="brand-mark">SR</div>
           <p className="header-kicker">WELCOME TO</p>
@@ -258,7 +259,8 @@ function App() {
             <a href="#menu" className="text-link">Full Menu</a>
           </div>
           <div className="thali-grid">
-            <article className="thali-card">
+            <article className="thali-card featured-thali">
+              <span className="best-seller-badge">HOUSE SPECIAL</span>
               <img src={photo('photo-1546833999-b9f581a1996d')} alt="Special vegetarian thali" />
               <div className="thali-info">
                 <span className="food-dot veg-dot" />
@@ -270,7 +272,8 @@ function App() {
                 <a className="order-button" href={whatsapp('I want to order Special Veg Thali - ₹100.')} target="_blank" rel="noreferrer">➜ Order Now</a>
               </div>
             </article>
-            <article className="thali-card">
+            <article className="thali-card featured-thali">
+              <span className="best-seller-badge">SPECIAL THALI</span>
               <img src={photo('photo-1603894584373-5ac82b2ae398')} alt="Special non-vegetarian thali" />
               <div className="thali-info">
                 <span className="food-dot nonveg-dot" />
@@ -331,6 +334,7 @@ function App() {
           <div className="dish-grid">
             {visibleItems.map((item) => (
               <article className="dish-card" key={item.id}>
+                {(['Paneer Butter Masala', 'Chicken Biryani', 'Veg Momos (8 PC)'].includes(item.name)) && <span className="dish-popular-badge">TRY THIS</span>}
                 <img src={item.image} alt={item.name} loading="lazy" />
                 <div className="dish-details">
                   <span className="dish-category">{item.category}</span>
@@ -400,6 +404,13 @@ function App() {
           <a href={whatsapp('Hello! Please share details for party and small function orders.')} target="_blank" rel="noreferrer">Enquire Now →</a>
         </section>
 
+        <section className="review-invite">
+          <span className="section-eyebrow">YOUR WORDS MATTER</span>
+          <h2>Enjoyed your meal?</h2>
+          <p>We would love to hear your feedback. Share your experience and help us serve you better.</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=Soni%27s+Restaurant+Haldwani" target="_blank" rel="noreferrer">Share Your Feedback ↗</a>
+        </section>
+
         <section className="delivery-note">
           <h2>🚚 Home Delivery</h2>
           <p>Within 3 KM: Free delivery on orders ₹100+.</p>
@@ -416,6 +427,10 @@ function App() {
           </div>
         </section>
       </main>
+
+      <a className="floating-whatsapp" href={whatsapp('Hello Soni’s Restaurant! I would like to place an order.')} target="_blank" rel="noreferrer" aria-label="Chat with Soni's Restaurant on WhatsApp">
+        <span aria-hidden="true">◉</span><b>Order on WhatsApp</b>
+      </a>
 
       <nav className="bottom-nav" aria-label="Bottom navigation">
         <a href="#home" className="bottom-nav-item"><span>⌂</span><small>Home</small></a>
